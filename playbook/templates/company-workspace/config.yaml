@@ -1,0 +1,9 @@
+company: <name>
+tracker: { kind: <jira|linear|github-issues> }
+chat: { kind: <slack|teams>, report_channel: "<channel>", urgent_from: [] }
+code: { host: github, org: <org>, repos: [] }
+notes: { sources: [] }
+accounts: { builder: [], reviewer: <id> }
+schedule: { timezone: <tz>, checkin: "08:00", summaries: ["13:00", "19:00"], nightly_review: "23:00" }
+environments: { no_agent_access: [staging, production] }
+limits: { parallel_tasks: 3, per_repo_tasks: 1, task_timebox_hours: 4, review_rounds: 3, promote_after_approvals: 10 }
