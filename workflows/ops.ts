@@ -131,3 +131,18 @@ workflow(
     return { answered: true };
   }),
 );
+
+// ---------------------------------------------------------------- ask-test
+// Setup check for slack-answers: posts a question and waits for a reply in its Slack thread.
+workflow(
+  "ask-test",
+  { version: 1, payload: S.Struct({ note: S.optional(S.String) }), asks: { test: "Setup test" } },
+  Effect.fn(function* (_p, run) {
+    yield* title("Slack answers test");
+    const top = yield* post("post", "🧪 crew test: reply *yes* or *no* in this thread. slack-answers reads it within 10 minutes.");
+    const a = yield* askBoth(run, "answer", { kind: "test", title: "Setup test: reply yes or no in the Slack thread", choices: ["yes", "no"], threadTs: top.ts, timeout: "1 day" });
+    const got = Option.isSome(a) ? a.value.choice : "timeout";
+    yield* post("result", `🧪 Got your answer: *${got}*. slack-answers works.`, top.ts);
+    return { answer: got };
+  }),
+);
