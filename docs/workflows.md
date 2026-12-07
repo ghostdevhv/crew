@@ -47,7 +47,7 @@ Each item runs as its own `intake-item` run. `crew enable intake` turns both on.
 2. **Classify**: work, review, question, or information (information goes to the next check-in).
 3. **Brief**: Goal, Context, Done looks like, Avoid, Check your work, open questions. Propose a project, a size and a route (agents or you).
 4. **Post** one top message per item. Requests from people in `chat.urgent_from` are marked urgent.
-5. **Your reply**: `go`, `go large` (plan first), `mine`, `skip`, `project: <name>`, `urgent` or `not urgent`.
+5. **Your reply**: `go`, `go large` (plan first), `mine`, `skip`, `project: <name>` (existing project), `new project: <name>` (makes the project), `urgent` or `not urgent`. You can combine them, for example `go large, new project: payments`.
 6. **Act**: `go` puts the brief in `briefs/backlog/` for the code change workflow. Your project answer is saved for next time.
 
 Action items for you from standup notes are listed in the morning check-in, not here. Reply `go <n>` there to hand one to the agents.
