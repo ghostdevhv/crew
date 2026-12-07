@@ -307,8 +307,12 @@ export const intakeItem = workflow(
       `${it.urgent ? "🔴 *urgent* · " : ""}🆕 *${it.title}*\nFrom ${it.requester} · <${it.source}|source>\n` +
       `Project: *${proj.slug}*${proj.isNew ? " (new project, made now)" : ""}. ${proj.reason}\n` +
       `Proposed: ${it.size} · ${it.route === "agents" ? "agents can take it" : "for you"}. ${it.reason}\n` +
-      (proj.isNew ? `First, anything special for *${proj.slug}*?\n• ${proj.questions.join("\n• ")}\nReply "nothing special" or type notes. Then: ` : "Reply: ") +
-      `go · go large · mine · skip · or "project: <name>", "urgent", "not urgent".`);
+      (proj.isNew ? `*First, anything special for ${proj.slug}?*\n• ${proj.questions.join("\n• ")}\nReply "nothing special" or type notes.\n\n*Then reply with one:*\n` : "*Reply with one:*\n") +
+      `• *go*: agents plan and build. They ask you only for sensitive changes.\n` +
+      `• *go large*: agents write a plan first and wait for your OK.\n` +
+      `• *mine*: you do it. It goes to your action items.\n` +
+      `• *skip*: not needed. It is archived.\n` +
+      `Also: "project: <name>" (move it) · "urgent" · "not urgent"`);
     if (proj.isNew) {
       const n = yield* askBoth(run, "project-notes", {
         kind: "project",
