@@ -11,6 +11,8 @@
   <a href="docs/how-it-works.md">How it works</a> ·
   <a href="docs/safety.md">Safety</a> ·
   <a href="docs/workflows.md">Workflows</a> ·
+  <a href="docs/configuration.md">Configuration</a> ·
+  <a href="docs/daily-use.md">Daily use</a> ·
   <a href="docs/troubleshooting.md">Troubleshooting</a>
 </p>
 

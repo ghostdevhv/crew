@@ -38,3 +38,4 @@ Every line must show ✓. Each ✗ tells you the command that fixes it.
 - **08:00**: the check-in posts in your channel. Answer its questions in the thread or in the T3 app.
 - **Any time**: chat with your agents in the T3 app, or add a note to `~/crew-company/inbox.md`.
 - **Updates**: `git -C ~/crew pull`, then `crew agents` and `crew doctor`.
+- More: [Daily use](daily-use.md), [Configuration](configuration.md).
