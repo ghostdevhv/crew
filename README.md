@@ -85,7 +85,7 @@ Read [How it works](docs/how-it-works.md) for the details.
 |---|---|
 | Guided setup, `crew doctor`, templates | Ready |
 | Safety: guard, agent-only credentials, policy, backups | Ready |
-| Skills (16) and the skill index | Ready |
+| Skills (17) and the skill index | Ready |
 | Morning check-in workflow | Ready |
 | Intake, code change, PR follow-up, review request, summaries, tracker updates, nightly review, weekly cleanup | Built. Off until you run `crew enable <name>`. Tested on first use. |
 
