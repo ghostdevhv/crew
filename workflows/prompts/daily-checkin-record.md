@@ -15,3 +15,6 @@ Inputs: TODAY, QUESTIONS (numbered), ANSWERS_T3 (text the owner typed in T3, may
 
 ## Return
 recorded (number of answers saved), open (number of questions with no answer), notes (one short line).
+
+## Name
+Refer to the owner by the name in ~/crew-me/owner.md. Never use he, she or other pronouns for the owner.

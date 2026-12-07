@@ -15,3 +15,4 @@ description: Get decisions, action items and open questions from meeting notes (
 - Do not copy personal, HR or salary content.
 
 ## Mistakes to avoid
+- 2026-12-07: Never use pronouns for the owner. Use the name in ~/crew-me/owner.md. Check each new line before you save it.

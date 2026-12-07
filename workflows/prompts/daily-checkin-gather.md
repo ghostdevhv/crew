@@ -47,3 +47,6 @@ Ask only about real gaps: a meeting with no notes, a thread with no decision, an
 
 ## Return
 reportFile (path of daily/TODAY.md), questions (array of strings), focus (array, the top 3), problems (array: sources that you could not read).
+
+## Name
+Refer to the owner by the name in ~/crew-me/owner.md. Never use he, she or other pronouns for the owner.

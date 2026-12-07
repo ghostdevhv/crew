@@ -12,3 +12,4 @@ description: Update the brain at the end of a task with what you learned. Use be
 5. If a general lesson came from it, add it to ~/crew/playbook/lessons.md without company data.
 
 ## Mistakes to avoid
+- 2026-12-07: Never use pronouns for the owner. Use the name in ~/crew-me/owner.md. Check each new line before you save it.

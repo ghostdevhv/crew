@@ -21,3 +21,6 @@ Inputs: TODAY, REPORT_FILE, POST (true or false). The workflow gives them in the
 
 ## Return
 posted (boolean), parentTs (Slack ts of the parent, or null), preview (path of the preview file, or "").
+
+## Name
+Refer to the owner by the name in ~/crew-me/owner.md. Never use he, she or other pronouns for the owner.
