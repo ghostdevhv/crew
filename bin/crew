@@ -48,6 +48,12 @@ Steps (the guided setup runs these for you):
   crew backups          Install hourly local backups of the crew folders.
   crew test             Run test threads: accounts, connectors, guard, skills.
   crew live             Turn on Slack posting for the morning check-in.
+
+Workflows:
+  crew status           Show each workflow: on or off, and its latest run.
+  crew enable <name>    Turn a workflow on. crew disable <name> turns it off.
+  crew repos            Clone the repos in config.json code.repos and add them to T3.
+  crew cos              Start the chief-of-staff thread (pin it in the T3 app).
 EOF
 }
 
@@ -188,6 +194,31 @@ cmd_test() {
   say "== codex"; t3 thread start --provider codex --model "$(jq -r '.models.codex.strong' "$CO/config.json")" --title "crew test: codex" --wait . "printenv CODEX_HOME, and name the file of the handoff skill. Two lines." 2>&1 | tail -2
 }
 
+WORKFLOWS="intake intake-item code-change pr-followup review-request slack-answers summaries tracker-updates nightly-review weekly-cleanup"
+
+cmd_enable() { [ -n "${1:-}" ] || die "usage: crew enable <name>"; t3 workflow store set "crew/enabled/$1" true >/dev/null 2>&1 && ok "$1 is on"; [ "$1" = intake ] && t3 workflow store set "crew/enabled/intake-item" true >/dev/null 2>&1; true; }
+cmd_disable() { [ -n "${1:-}" ] || die "usage: crew disable <name>"; t3 workflow store set "crew/enabled/$1" false >/dev/null 2>&1 && ok "$1 is off"; }
+cmd_status() {
+  say "Workflow            State  Latest run"
+  ck=$(t3 workflow store list 2>/dev/null | grep -c "checkin/post-to-slack")
+  printf "%-19s %-6s %s\n" daily-checkin "$( [ "$ck" -gt 0 ] && echo on || echo preview)" "$(t3 workflow list 2>/dev/null | awk "\$3==\"daily-checkin\"{print \$2; exit}")"
+  for w in $WORKFLOWS; do
+    v=$(t3 workflow store list crew/enabled/$w 2>/dev/null | grep -o "true\|false" | head -1)
+    printf "%-19s %-6s %s\n" "$w" "$( [ "$v" = true ] && echo on || echo off)" "$(t3 workflow list 2>/dev/null | awk -v w=$w "\$3==w{print \$2; exit}")"
+  done
+}
+cmd_repos() {
+  need jq; base="$HOME/code"; org=$(jq -r .code.org "$CO/config.json")
+  for r in $(jq -r ".code.repos[]" "$CO/config.json"); do
+    p=$(jq -r --arg r "$r" ".code.clones[\$r] // empty" "$CO/config.json"); [ -n "$p" ] || p="$base/$org/$r"
+    p="${p/#\~/$HOME}"
+    [ -d "$p/.git" ] || gh repo clone "$org/$r" "$p" -- -q
+    jq --arg r "$r" --arg p "$p" ".code.clones[\$r] = \$p" "$CO/config.json" > "$CO/config.json.tmp" && mv "$CO/config.json.tmp" "$CO/config.json"
+    t3 project add "$p" --title "$r" >/dev/null 2>&1; ok "$r: $p"
+  done
+}
+cmd_cos() { cd "$CO" && t3 thread start --provider "$(jq -r ".accounts.builder[0]" "$CO/config.json")" --model "$(jq -r ".models.claude.strong" "$CO/config.json")" --title "Chief of staff" . "Read $CREW/workflows/prompts/chief-of-staff.md and act as described. Then say hello in one line."; say "Pin the \"Chief of staff\" thread in the T3 app."; }
+
 cmd_live() { t3 workflow store set checkin/post-to-slack true && ok "Slack posting is on for the morning check-in."; }
 
 cmd_doctor() {
@@ -246,5 +277,10 @@ case "${1:-help}" in
   backups) cmd_backups ;;
   test) cmd_test ;;
   live) cmd_live ;;
+  status) cmd_status ;;
+  enable) shift; cmd_enable "$@" ;;
+  disable) shift; cmd_disable "$@" ;;
+  repos) cmd_repos ;;
+  cos) cmd_cos ;;
   *) die "unknown command: $1 (crew help)" ;;
 esac

@@ -8,17 +8,19 @@ All workflows:
 - post only in your report channel, with one top message and the details in a thread;
 - ask you before they act, until you promote them (see "Ask first, then promote" below).
 
+Turn a workflow on with `crew enable <name>` and off with `crew disable <name>`. `crew status` shows all of them. Answers to questions also work in the Slack thread when `slack-answers` is on.
+
 | Workflow | Status | Trigger |
 |---|---|---|
 | Morning check-in | Built | Daily at `schedule.checkin` |
-| Intake | Planned | Every `schedule.intake_every` |
-| Code change | Planned | You reply `go` to a brief |
-| PR follow-up | Planned | Events on pull requests that agents opened |
-| Review request | Planned | Someone requests your review |
-| Summaries and tracker updates | Planned | `schedule.summaries` |
-| Nightly review | Planned | `schedule.nightly_review` |
-| Weekly cleanup | Planned | `schedule.weekly_cleanup` |
-| Chief of staff | Planned | You chat in a pinned T3 thread |
+| Intake | Built, off | Every `schedule.intake_every` |
+| Code change | Built, off | You reply `go` to a brief |
+| PR follow-up | Built, off | Events on pull requests that agents opened |
+| Review request | Built, off | Someone requests your review |
+| Summaries and tracker updates | Built, off | `schedule.summaries` |
+| Nightly review | Built, off | `schedule.nightly_review` |
+| Weekly cleanup | Built, off | `schedule.weekly_cleanup` |
+| Chief of staff | Built (crew cos) | You chat in a pinned T3 thread |
 
 ## Morning check-in (built)
 
@@ -32,7 +34,7 @@ All workflows:
 **Preview first**: it does not post until you run `crew live`. Before that it writes `daily/<date>-slack-preview.md`.
 **Run now**: `t3 workflow start daily-checkin --input '{"scheduledAt":"<ISO time>"}' --key <any key>`
 
-## Intake (planned)
+## Intake
 
 Finds new work for you, writes a brief, and gets your decision.
 
@@ -45,7 +47,7 @@ Finds new work for you, writes a brief, and gets your decision.
 
 Action items for you from standup notes are listed in the morning check-in, not here. Reply `go <n>` there to hand one to the agents.
 
-## Code change (planned)
+## Code change
 
 From `go` to a pull request that is ready for review.
 
@@ -63,7 +65,7 @@ From `go` to a pull request that is ready for review.
 Limits from `config.json`: tasks at the same time, tasks per repo, time box per task, review rounds.
 For a repo with no profile, the first task runs the repo-discovery skill. You approve the profile.
 
-## PR follow-up (planned)
+## PR follow-up
 
 Watches the pull requests that agents opened until they merge or close.
 
@@ -77,24 +79,24 @@ Watches the pull requests that agents opened until they merge or close.
 
 It never merges, approves, closes or changes reviewers.
 
-## Review request (planned)
+## Review request
 
 When someone asks you to review a pull request: Codex and the security agent review it, and a draft of review comments goes to you. Nothing posts until you approve.
 
-## Summaries and tracker updates (planned)
+## Summaries and tracker updates
 
 - At each time in `schedule.summaries`: one top message with each active task, its status, and what needs you.
 - At `schedule.jira_daily_update`: one comment on each ticket assigned to you that changed today. Changes only. The guard allows one comment per ticket per day.
 
-## Nightly review (planned)
+## Nightly review
 
 Reads the day's sessions. Finds corrections you made, things you asked for twice, and jobs you did by hand. Writes proposed changes to memory and skills in `proposed/<date>.md`. You approve them in the morning check-in. Also rebuilds `INDEX.md`.
 
-## Weekly cleanup (planned)
+## Weekly cleanup
 
 Lists memory entries that look out of date, entries that disagree, and items in the `general` project that belong together. Each one becomes a question for you.
 
-## Chief of staff (planned)
+## Chief of staff
 
 A pinned T3 thread that you chat with from your phone. It answers from the memory, starts or pauses workflows, and updates the registry when you say so. It does not write code or post for you.
 
