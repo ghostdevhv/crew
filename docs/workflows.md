@@ -46,9 +46,10 @@ Each item runs as its own `intake-item` run. `crew enable intake` turns both on.
 1. **Collect** each hour: tickets newly assigned to you, direct requests to you in Slack, review requests, the `agent` label on GitHub issues. Remove duplicates.
 2. **Classify**: work, review, question, or information (information goes to the next check-in).
 3. **Brief**: Goal, Context, Done looks like, Avoid, Check your work, open questions. Propose a project, a size and a route (agents or you).
-4. **Post** one top message per item. Requests from people in `chat.urgent_from` are marked urgent.
-5. **Your reply**: `go`, `go large` (plan first), `mine`, `skip`, `project: <name>` (existing project), `new project: <name>` (makes the project), `urgent` or `not urgent`. You can combine them, for example `go large, new project: payments`.
-6. **Act**: `go` puts the brief in `briefs/backlog/` for the code change workflow. Your project answer is saved for next time.
+4. **Project**: an agent matches the task to an existing project (sources, keywords, people, related tickets). If none fits and it is not a one-off, it makes a new project and asks you what is special: channels, meetings, repos, people, rules. Your answer goes into that project.
+5. **Post** one top message per item, with the project. Requests from people in `chat.urgent_from` are marked urgent.
+6. **Your reply**: `go`, `go large` (plan first), `mine`, `skip`, `project: <name>` (existing project), `new project: <name>` (makes the project), `urgent` or `not urgent`. You can combine them, for example `go large, new project: payments`.
+7. **Act**: `go` puts the brief in `briefs/backlog/` for the code change workflow. Your project answer is saved for next time.
 
 Action items for you from standup notes are listed in the morning check-in, not here. Reply `go <n>` there to hand one to the agents.
 
@@ -103,7 +104,7 @@ Lists memory entries that look out of date, entries that disagree, and items in 
 
 ## Chief of staff
 
-A pinned T3 thread that you chat with from your phone. It answers from the memory, starts or pauses workflows, and updates the registry when you say so. It can also hand an older ticket to the agents: it writes the brief and starts an `intake-item` run, and you answer "go". It does not write code or post for you.
+A pinned T3 thread that you chat with from your phone. It answers from the memory, starts or pauses workflows, and updates the registry when you say so. It can also hand an older ticket to the agents: it writes the brief and starts an `intake-item` run, and you answer "go". The run first matches the task to a project, or makes a new one and asks you what is special about it. It does not write code or post for you.
 
 ## Ask first, then promote
 

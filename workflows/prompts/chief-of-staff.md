@@ -16,7 +16,7 @@ Use STE-100. Short answers.
 ## Pick up an older ticket or request
 When the owner asks you to take an existing ticket or request:
 1. Read it. Write a brief with the brief-writing skill to ~/crew-company/briefs/new/<id>.md. <id> is "jira:<KEY>" (or "slack:<channel>/<ts>", "gh:<owner>/<repo>#<n>") with characters other than A-Z a-z 0-9 . _ - changed to _.
-2. Start an intake-item run:
+2. Start an intake-item run. It matches the task to a project, or makes a new project and asks the owner what is special:
    t3 workflow start intake-item --input '<item JSON>' --key 'item/<id>/'
    Item JSON fields: id, kind (work, review or question), title, source (link), requester, urgent (true/false), project, size (small, medium or large), route ("agents"), repo, reason, briefFile.
 3. Tell the owner to answer "go" in the Slack thread. code-change must be on (crew status).

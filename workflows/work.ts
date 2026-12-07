@@ -65,6 +65,7 @@ const Tested = S.Struct({ passed: S.Boolean, evidenceFile: S.String, summary: S.
 const Verdict = S.Struct({ verdict: S.Literals(["ship", "fix", "start-over"]), findingsFile: S.String, summary: S.String });
 const Opened = S.Struct({ prUrl: S.String });
 const Note = S.Struct({ notes: S.String });
+const ProjectMatch = S.Struct({ slug: S.String, isNew: S.Boolean, reason: S.String, questions: S.Array(S.String) });
 
 const PrJob = S.Struct({ prUrl: S.String, repo: S.String, threadTs: S.NullOr(S.String), title: S.String });
 const Handled = S.Struct({ actions: S.Array(S.String), needsOwner: S.Array(S.String), pushed: S.Boolean });
@@ -297,14 +298,28 @@ export const codeChange = workflow(
 // ---------------------------------------------------------------- intake-item
 export const intakeItem = workflow(
   "intake-item",
-  { version: 1, payload: Item, asks: { intake: "New request" } },
+  { version: 2, payload: Item, asks: { intake: "New request", project: "New project" } },
   Effect.fn(function* (it, run) {
     yield* title(`${it.urgent ? "🔴 " : ""}${it.title}`);
     yield* tags(["intake", it.kind]);
+    const proj = yield* onSeats("project", mid, brief("project-match.md", { ITEM: it }), ProjectMatch);
     const top = yield* post("announce",
       `${it.urgent ? "🔴 *urgent* · " : ""}🆕 *${it.title}*\nFrom ${it.requester} · <${it.source}|source>\n` +
-      `Proposed: *${it.project}* · ${it.size} · ${it.route === "agents" ? "agents can take it" : "for you"}. ${it.reason}\n` +
-      `Reply: go · go large · mine · skip · or type "project: <name>", "urgent", "not urgent".`);
+      `Project: *${proj.slug}*${proj.isNew ? " (new project, made now)" : ""}. ${proj.reason}\n` +
+      `Proposed: ${it.size} · ${it.route === "agents" ? "agents can take it" : "for you"}. ${it.reason}\n` +
+      (proj.isNew ? `First, anything special for *${proj.slug}*?\n• ${proj.questions.join("\n• ")}\nReply "nothing special" or type notes. Then: ` : "Reply: ") +
+      `go · go large · mine · skip · or "project: <name>", "urgent", "not urgent".`);
+    if (proj.isNew) {
+      const n = yield* askBoth(run, "project-notes", {
+        kind: "project",
+        title: `New project ${proj.slug}: anything special to look for?`,
+        choices: ["nothing special", { value: "notes", description: "Type channels, meetings, repos, people or rules.", requireReason: true }],
+        threadTs: top.ts,
+        timeout: "2 days",
+      });
+      const notes = Option.isSome(n) ? (n.value.reason || n.value.choice) : "no answer";
+      yield* onSeats("project-notes-record", mid, brief("project-notes.md", { SLUG: proj.slug, NOTES: notes, QUESTIONS: proj.questions }), Note);
+    }
     const a = yield* askBoth(run, "decide", {
       kind: "intake",
       title: `${it.urgent ? "URGENT · " : ""}${it.title} (${it.kind}, ${it.size})`,

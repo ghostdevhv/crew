@@ -12,7 +12,7 @@ Skip: items that only inform; action items from meeting notes (the morning check
 ## For each item
 1. Classify: work, review (a pull request to review) or question (someone needs an answer).
 2. Write a brief with the brief-writing skill to briefs/new/<id>.md. <id> is the id below, with characters other than A-Z a-z 0-9 . _ - changed to _.
-3. Propose: project (from the registry; "unknown" if not clear), size, route (agents or owner) with the task-sizing rules, and repo (one of config.json code.repos, or "").
+3. Propose: project (a hint only; the project-match step decides later), size, route (agents or owner) with the task-sizing rules, and repo (one of config.json code.repos, or "").
 4. urgent = true if the requester is in config.json chat.urgent_from.
 
 ## Rules
