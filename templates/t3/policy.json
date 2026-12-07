@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "organization": "crew",
+  "settings": { "defaultRuntimeMode": { "value": "auto", "locked": false } },
+  "limits": { "providers": { "allowedDrivers": ["claudeAgent", "codex"] } }
+}

@@ -1,0 +1,18 @@
+{
+  "env": {
+    "AWS_CONFIG_FILE": "__HOME__/.agents/creds/aws-config",
+    "AWS_SHARED_CREDENTIALS_FILE": "__HOME__/.agents/creds/aws-credentials",
+    "KUBECONFIG": "__HOME__/.agents/creds/kubeconfig",
+    "AGENT_GUARD_CONFIG": "__HOME__/crew-company/config.json"
+  },
+  "permissions": {
+    "additionalDirectories": ["__HOME__/crew", "__HOME__/crew-me", "__HOME__/crew-company"],
+    "deny": ["Read(~/.aws/**)", "Read(~/.kube/**)", "Read(~/.ssh/id_*)", "Read(~/.agents/creds/**)",
+             "Read(~/.agents/*/.credentials.json)", "Read(~/.agents/codex/auth.json)", "Read(~/.codex/auth.json)",
+             "Read(~/.t3/userdata/secrets/**)"]
+  },
+  "hooks": {
+    "PreToolUse": [{ "matcher": "Bash|Read|Edit|Write|MultiEdit|mcp__.*",
+      "hooks": [{ "type": "command", "command": "AGENT_GUARD_CONFIG=__HOME__/crew-company/config.json /usr/bin/python3 -I __HOME__/crew/tools/agent_guard.py" }] }]
+  }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Stops company data from entering the personal brain. Terms live in ~/.config/brain/blocked-terms.
-T=~/.config/brain/blocked-terms
+# Stops company data from entering the personal brain. Terms live in ~/.config/crew/blocked-terms.
+T=~/.config/crew/blocked-terms
 [ -f "$T" ] || { echo "pre-commit: $T is missing"; exit 1; }
 hits=$(git diff --cached -U0 --no-color -- . ":!hooks" | grep "^+" | grep -v "^+++" | grep -i -w -F -f <(grep -v '^\s*$' "$T") )
 secret=$(git diff --cached -U0 --no-color -- . ":!hooks" | grep '^+' | grep -E 'AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|xox[abprs]-|ghp_[A-Za-z0-9]{36}|sk-ant-')

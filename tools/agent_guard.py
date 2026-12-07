@@ -5,7 +5,7 @@ It reads the tool call as JSON on stdin. Exit 0 allows the call. Exit 2 blocks i
 reason on stderr goes back to the agent. Each decision goes to the audit log.
 
 Company values come from the file in AGENT_GUARD_CONFIG (for example
-~/brain-<company>/agent-guard.json). This script has no company data.
+~/crew-company/config.json (its "guard" section)). This script has no company data.
 Runs on the macOS system Python (3.9+), standard library only.
 """
 import datetime
@@ -152,6 +152,12 @@ def check_bash(cfg, cmd):
         full = expand(p)
         if p in cmd or full in cmd:
             return "the command touches a protected credential path (%s)" % p
+    for d in cfg.get("protected_dirs", []):
+        full = expand(d)
+        if (d in cmd or full in cmd) and re.search(r"\brm\b|\brmdir\b|\bmv\b|\bgit\b.*\b(reset\s+--hard|clean\b|filter-branch|checkout\s+--\s|restore\s)|\bfind\b.*-delete", cmd):
+            return "agents do not delete, move or reset the crew folders (%s)" % d
+    if re.search(r"git\s+(reset\s+--hard|clean\s+-\w*[fd])", cmd) and any(expand(d) in os.getcwd() for d in cfg.get("protected_dirs", [])):
+        return "agents do not reset or clean the crew folders"
     guarded = set(cfg.get("guarded_tools", []))
     found = False
     for seg in segments(tokenize(cmd)):
@@ -255,6 +261,8 @@ def main():
         print("agent guard: cannot read the hook input; blocked to be safe", file=sys.stderr)
         return 2
     cfg, err = load_config()
+    if cfg and "guard" in cfg:
+        cfg = cfg["guard"]
     if err:
         print("agent guard: %s; blocked to be safe" % err, file=sys.stderr)
         return 2

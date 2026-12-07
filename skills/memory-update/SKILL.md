@@ -9,6 +9,6 @@ description: Update the brain at the end of a task with what you learned. Use be
 2. Add it to the correct file, with the date and a source link.
 3. If a fact in the brain is now wrong, mark it with the date and the reason, and add the correct fact.
 4. Changes to me.md, taste.md, voice.md, decisions, people or the registry: write them in proposed/<date>.md. Do not edit those files.
-5. If a general lesson came from it, add it to ~/brain/playbook/lessons.md without company data.
+5. If a general lesson came from it, add it to ~/crew/playbook/lessons.md without company data.
 
 ## Mistakes to avoid

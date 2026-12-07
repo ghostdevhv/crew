@@ -13,3 +13,4 @@ Each line: date, lesson, why.
 - 2026-12-07: Do not paste secrets into chat. Write them to a private file from the clipboard and check them without printing the values.
 - 2026-12-07: A shared lab allow-list can contain the IP of a colleague. Do not replace it. Agree on a stable address, for example a VPN exit IP.
 - 2026-12-07: A platform can scan skill folders but not give them to the model. Keep a skill index and a rule "read the matching SKILL.md". It works in every harness.
+- 2026-12-07: A T3 policy with maxRuntimeMode makes T3 ignore each provider's config home and env. Agents then run on the default config, with no guard. Do not set maxRuntimeMode. Set runtimeMode in each workflow step.

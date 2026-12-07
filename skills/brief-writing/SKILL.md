@@ -6,7 +6,7 @@ description: Turn a request, ticket, Slack message or meeting action item into a
 
 ## Steps
 1. Read the source in full. Read the linked tickets, threads and documents.
-2. Write the brief with ~/brain/briefs/template.md:
+2. Write the brief with ~/crew/briefs/template.md:
    - Goal: what, and why it is important. Use the requester's words for the why.
    - Context: the links, the project, the repos, the files to read first.
    - Done looks like: the exact output. For code: the behavior, the tests and the pull request.

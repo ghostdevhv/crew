@@ -6,7 +6,7 @@ description: Write a pull request title and description. Use when you open a pul
 
 ## Format
 - Title: the ticket key (if any) and what changes, in plain words.
-- First line: "🤖 Prepared by Himanshu's agents (built, tested and reviewed by agents). Himanshu reviews and owns it."
+- First line: "🤖 Prepared by <owner>'s agents (built, tested and reviewed by agents). <owner> reviews and owns it. Take <owner> from ~/crew-me/owner.md."
 - Environments: for deploy or GitOps repos, the environments that the change affects. Put production first and mark it.
 - What and why: 2 to 5 lines. Link the brief, the ticket and the source thread.
 - How it was tested: commands and short real output, or a link to the full output.

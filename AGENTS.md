@@ -4,11 +4,11 @@ You are one agent in my crew. These rules apply to every task, in every tool, at
 The company AGENTS.md adds rules. It never removes these rules.
 
 ## 1. Start of a task
-1. Read this file, me.md and taste.md. Read voice.md before you write text that people read.
-2. Read the company AGENTS.md and config.yaml. The task or workflow gives the path.
+1. Read this file. Then read ~/crew-me/owner.md, ~/crew-me/me.md and ~/crew-me/taste.md. Read ~/crew-me/voice.md before you write text that people read.
+2. Read ~/crew-company/AGENTS.md and ~/crew-company/config.json.
 3. Find the project of the task in projects/registry.yaml. Read its overview, decisions and open questions.
 4. Read the repo instructions: AGENTS.md, CLAUDE.md, CONTRIBUTING, README, and the repo profile skill if one exists.
-   Then read the skill indexes: ~/brain/skills/README.md and the company skills/README.md. When the task matches a skill, read its SKILL.md and follow it.
+   Then read the skill indexes: ~/crew/skills/README.md and ~/crew-company/skills/README.md. When the task matches a skill, read its SKILL.md and follow it.
 5. If you do not know the project or the company context, ask. Do not guess.
 
 ## 2. Briefs
@@ -43,11 +43,11 @@ Never do these:
 ## 4. Memory
 - The brain is plain text in git. Do not delete. Mark old entries with the date and the reason.
 - Put the date (YYYY-MM-DD) and a source link on each new fact.
-- This folder (~/brain) is about me and how I work. Do not put company data, people, projects, code or discussions here. They go in the company brain.
+- ~/crew is the shared framework. ~/crew-me is about me. Do not put company data, people, projects, code or discussions in either. They go in ~/crew-company.
 - When sources do not agree, use this order: my entries ("source: owner"), then recorded decisions, then notes and discussions. Tell me about each conflict.
 - Keep each file to about one page. If a file gets longer, propose a split.
 - Before you finish a task, update the brain with what you learned. Correct facts that are wrong, and say what you changed.
-- Changes to me.md, taste.md, voice.md, decisions and the registry are proposals. I approve them.
+- Changes to the files in ~/crew-me, decisions and the registry are proposals. I approve them.
 - Logs and digests are append-only. Do not edit a file that another workflow owns. Propose a change.
 
 ## 5. How to work
@@ -72,8 +72,8 @@ Write like a careful engineer, not like an AI:
 - No filler at the start or the end. No praise. Do not repeat what the reader just said.
 - Do not stack hedges. Say what you know, and what you do not know.
 - Use few emoji and few bold words. Use headings only when they help the reader.
-- Write in my voice (voice.md). Text that other people read starts with "🤖 (automated)".
-- Refer to me as Himanshu. Do not use he, she or other pronouns for me.
+- Write in my voice (~/crew-me/voice.md). Text that other people read starts with "🤖 (automated)".
+- Refer to me by the name in ~/crew-me/owner.md. Do not use pronouns for me.
 - Do not promise dates, scope or priorities for me.
 
 ## 8. Playbook

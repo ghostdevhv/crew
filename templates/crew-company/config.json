@@ -1,0 +1,29 @@
+{
+  "company": "<company>",
+  "owner": { "slack_user": "<your Slack user id>" },
+  "tracker": { "kind": "jira", "site": "<site>.atlassian.net" },
+  "chat": { "kind": "slack", "report_channel": { "name": "#agent-<you>", "id": "<channel id>" }, "urgent_from": [] },
+  "code": { "host": "github", "org": "<org>", "repos": [] },
+  "notes": { "sources": ["google-calendar", "google-docs", "gmail"], "gemini_notes_from": "gemini-notes@google.com" },
+  "accounts": { "builder": ["claudeAgent", "claudeAgent_claude_seat_2"], "reviewer": "codex" },
+  "models": { "claude": { "deepest": "claude-fable-5-2", "strong": "opus", "mid": "sonnet", "fast": "haiku" }, "codex": { "strong": "gpt-6.2-sol" } },
+  "schedule": { "timezone": "<IANA time zone>", "checkin": "08:00", "summaries": ["13:00", "19:00"], "jira_daily_update": "19:00",
+                "nightly_review": "23:00", "weekly_cleanup": "Sun 10:00", "intake_every": "1 hour", "questions_wait_until": "20:00" },
+  "environments": { "no_agent_access": ["staging", "production"] },
+  "limits": { "parallel_tasks": 3, "per_repo_tasks": 1, "task_timebox_hours": 4, "review_rounds": 3, "promote_after_approvals": 10 },
+  "guard": {
+    "allowed_aws_profiles": [],
+    "allowed_kube_contexts": [],
+    "blocked_patterns": ["\\bprod\\b", "production", "\\bstaging\\b"],
+    "guarded_tools": ["aws", "kubectl", "helm", "argocd", "terraform", "tofu", "eksctl", "gcloud", "az", "k9s", "stern", "kubectx", "kubens"],
+    "devbox": { "instance_id": "", "terraform_dir_marker": "" },
+    "protected_branches": ["main", "master"],
+    "protected_dirs": ["~/crew", "~/crew-me", "~/crew-company"],
+    "slack_allowed_channels": ["<channel id>"],
+    "jira_comment_marker": "🤖 (automated)",
+    "gitops_repo": "",
+    "secret_paths": ["~/.aws/credentials", "~/.aws/sso/cache", "~/.aws/config", "~/.kube/config", "~/.ssh/id_", "~/.agents/claude-seat-1/.credentials", "~/.agents/claude-seat-2/.credentials", "~/.agents/codex/auth.json", "~/.codex/auth.json", "~/.t3/userdata/secrets"],
+    "audit_log": "~/.local/state/crew/audit.log",
+    "state_file": "~/.local/state/crew/guard-state.json"
+  }
+}

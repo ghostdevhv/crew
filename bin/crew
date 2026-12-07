@@ -1,0 +1,250 @@
+#!/usr/bin/env bash
+# crew: set up and check a crew of AI agents on T3 Code.
+# Run `crew help` for commands. Run `crew setup` for the guided setup.
+set -uo pipefail
+
+CREW="${CREW_HOME:-$HOME/crew}"
+ME="${CREW_ME:-$HOME/crew-me}"
+CO="${CREW_COMPANY:-$HOME/crew-company}"
+AGENTS="$HOME/.agents"
+T3HOME="${T3CODE_HOME:-$HOME/.t3}"
+SETTINGS="$T3HOME/userdata/settings.json"
+SERVICE_ENV="$T3HOME/service.env"
+POLICY="/Library/Application Support/T3Code/policy.json"
+PY=/usr/bin/python3
+
+ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; }
+bad()  { printf '  \033[31m✗\033[0m %s\n' "$*"; FAILS=$((FAILS+1)); }
+warn() { printf '  \033[33m!\033[0m %s\n' "$*"; }
+say()  { printf '%s\n' "$*"; }
+die()  { printf 'crew: %s\n' "$*" >&2; exit 1; }
+have() { command -v "$1" >/dev/null 2>&1; }
+need() { have "$1" || die "$1 is not installed. Run: crew prereqs"; }
+
+render() { # render <template> <dest> [ACCOUNT]
+  sed -e "s#__HOME__#$HOME#g" -e "s#__ACCOUNT__#${3:-}#g" "$1" > "$2"
+}
+
+t3_wait() { for _ in $(seq 1 30); do lsof -nP -iTCP:3773 -sTCP:LISTEN >/dev/null 2>&1 && return 0; sleep 2; done; return 1; }
+
+cmd_help() {
+  cat <<'EOF'
+crew: a crew of AI agents for one engineer, on T3 Code.
+
+Guided:
+  crew setup            Start the guided setup (an agent walks you through each step).
+  crew doctor           Check every part. Says what to fix.
+
+Steps (the guided setup runs these for you):
+  crew prereqs          Install the tools (Homebrew packages, Claude Code, Codex, T3 Code).
+  crew init-me          Make ~/crew-me (your name, voice, taste).
+  crew init-company     Make ~/crew-company from the template.
+  crew accounts         Make the agent account folders and show the sign-in commands.
+  crew providers        Add the agent accounts to T3 (writes T3 settings, restarts T3).
+  crew agents           Write agent settings, hooks and skill links from templates.
+  crew creds            Build agent-only AWS config and kubeconfig from config.json.
+  crew workflows        Point T3 at the crew workflows and add the company project.
+  crew policy           Show the one sudo command that installs the T3 permission cap.
+  crew backups          Install hourly local backups of the crew folders.
+  crew test             Run test threads: accounts, connectors, guard, skills.
+  crew live             Turn on Slack posting for the morning check-in.
+EOF
+}
+
+cmd_prereqs() {
+  have brew || die "Install Homebrew first: https://brew.sh"
+  for p in git gh jq; do have $p || brew install $p; done
+  have claude || { say "Installing Claude Code"; curl -fsSL https://claude.ai/install.sh | bash; }
+  have codex || brew install --cask codex
+  if ! have t3; then
+    say "Install T3 Code: download the desktop app from https://t3.codes, open it once, then run: t3 install"
+  fi
+  gh auth status >/dev/null 2>&1 || say "Sign in to GitHub: gh auth login"
+  say "Done. Run: crew doctor"
+}
+
+cmd_init_me() {
+  [ -f "$ME/owner.md" ] && { say "~/crew-me exists. Edit $ME/owner.md if needed."; return; }
+  mkdir -p "$ME" && cp "$CREW"/templates/crew-me/*.md "$ME"/ && printf '.DS_Store\n' > "$ME/.gitignore"
+  git -C "$ME" init -q
+  say "Made $ME. Fill in owner.md (your name, time zone). The setup agent interviews you for me.md, voice.md and taste.md."
+}
+
+cmd_init_company() {
+  [ -f "$CO/config.json" ] && { say "~/crew-company exists."; return; }
+  mkdir -p "$CO" && cp -R "$CREW"/templates/crew-company/. "$CO"/ && printf '.DS_Store\n.state.json\n' > "$CO/.gitignore"
+  git -C "$CO" init -q
+  say "Made $CO. The setup agent fills config.json, AGENTS.md and the registry with you."
+}
+
+cmd_accounts() {
+  mkdir -p "$AGENTS"/{claude-seat-1,claude-seat-2,codex} && chmod 700 "$AGENTS" "$AGENTS"/*
+  say "Made $AGENTS/claude-seat-1, claude-seat-2 and codex."
+  say "Sign in to each one. In each Claude session type /login, then /exit:"
+  say "  CLAUDE_CONFIG_DIR=$AGENTS/claude-seat-1 claude"
+  say "  CLAUDE_CONFIG_DIR=$AGENTS/claude-seat-2 claude     (skip if you have one seat; remove it from config.json accounts.builder)"
+  say "  CODEX_HOME=$AGENTS/codex codex login"
+}
+
+cmd_providers() {
+  need jq
+  [ -f "$POLICY" ] && die "The T3 policy is installed. It locks provider settings. Remove it first: sudo rm \"$POLICY\""
+  mkdir -p "$(dirname "$SETTINGS")"; [ -f "$SETTINGS" ] || echo '{}' > "$SETTINGS"
+  cp "$SETTINGS" "$SETTINGS.bak-crew"
+  jq '.providerInstances.claudeAgent = {driver:"claudeAgent", displayName:"claude-seat-1", config:{homePath:"~/.agents/claude-seat-1"}}
+      | .providerInstances.claudeAgent_claude_seat_2 = {driver:"claudeAgent", displayName:"claude-seat-2", enabled:true, config:{homePath:"~/.agents/claude-seat-2"}}
+      | .providerInstances.codex = {driver:"codex", displayName:"codex", config:{homePath:"~/.agents/codex"}}
+      | .workflowsEnabled = true' "$SETTINGS.bak-crew" > "$SETTINGS"
+  t3 service restart >/dev/null 2>&1 && t3_wait && ok "T3 providers: claudeAgent, claudeAgent_claude_seat_2, codex. Workflows on."
+}
+
+cmd_agents() {
+  need jq
+  [ -f "$CO/config.json" ] || die "Run crew init-company first."
+  local extra; extra=$(jq -c '.agent_env // {}' "$CO/config.json")
+  for s in claude-seat-1 claude-seat-2; do
+    d="$AGENTS/$s"; [ -d "$d" ] || continue
+    [ -f "$d/settings.json" ] && cp "$d/settings.json" "$d/settings.json.bak-crew" || echo '{}' > "$d/settings.json.bak-crew"
+    render "$CREW/templates/agent-account/claude-settings.json" /tmp/crew-seat.json
+    jq -s --argjson extra "$extra" '.[0] * .[1] | .env += ($extra | with_entries(.value |= sub("^~"; env.HOME)))' \
+      "$d/settings.json.bak-crew" /tmp/crew-seat.json > "$d/settings.json"
+    render "$CREW/templates/agent-account/CLAUDE.md" "$d/CLAUDE.md" "$s"
+    ok "$s: settings, hook, CLAUDE.md"
+  done
+  if [ -d "$AGENTS/codex" ]; then
+    render "$CREW/templates/agent-account/codex-AGENTS.md" "$AGENTS/codex/AGENTS.md"
+    cp "$CREW/templates/agent-account/codex-config.toml" "$AGENTS/codex/config.toml"
+    ok "codex: AGENTS.md, read-only sandbox"
+  fi
+  for t in "$AGENTS"/claude-seat-1/skills "$AGENTS"/claude-seat-2/skills "$AGENTS"/codex/skills; do
+    [ -d "$(dirname "$t")" ] || continue
+    mkdir -p "$t"; find "$t" -maxdepth 1 -type l -delete
+    for d in "$CREW"/skills/*/ "$CO"/skills/*/; do [ -f "$d/SKILL.md" ] && ln -s "${d%/}" "$t/$(basename "$d")"; done
+  done
+  ok "skills linked into each account"
+  "$PY" -I - "$CREW/skills" "$CO/skills" <<'PYEOF'
+import os, re, sys
+for d in sys.argv[1:]:
+    if not os.path.isdir(d): continue
+    lines = ["# Skills", "", "When a task matches a skill below, read its SKILL.md and follow it.", ""]
+    for n in sorted(os.listdir(d)):
+        f = os.path.join(d, n, "SKILL.md")
+        if not os.path.isfile(f): continue
+        m = re.search(r"^description:\s*(.+)$", open(f).read(), re.M)
+        lines.append("- %s (%s): %s" % (n, f.replace(os.path.expanduser("~"), "~"), m.group(1) if m else ""))
+    open(os.path.join(d, "README.md"), "w").write("\n".join(lines) + "\n")
+PYEOF
+  ok "skill indexes rebuilt"
+}
+
+cmd_creds() {
+  need jq
+  local profiles contexts
+  profiles=$(jq -r '.guard.allowed_aws_profiles | join(",")' "$CO/config.json")
+  contexts=$(jq -r '.guard.allowed_kube_contexts | join(",")' "$CO/config.json")
+  args=(--out "$AGENTS/creds")
+  [ -n "$profiles" ] && args+=(--aws-profiles "$profiles")
+  [ -n "$contexts" ] && args+=(--kube-contexts "$contexts" --kubectl "$(command -v kubectl || echo kubectl)")
+  "$PY" -I "$CREW/tools/build_agent_creds.py" "${args[@]}"
+}
+
+cmd_workflows() {
+  touch "$SERVICE_ENV"
+  for kv in "T3CODE_WORKFLOWS=$CREW/workflows" "CREW_COMPANY=$CO" "CREW_HOME=$CREW"; do
+    k=${kv%%=*}; grep -v "^$k=" "$SERVICE_ENV" > "$SERVICE_ENV.tmp"; echo "$kv" >> "$SERVICE_ENV.tmp"; mv "$SERVICE_ENV.tmp" "$SERVICE_ENV"
+  done
+  t3 service restart >/dev/null 2>&1 && t3_wait && sleep 5
+  t3 project add "$CO" --title crew-company --track "$CREW" --track "$ME" 2>&1 | tail -1
+  grep -A3 'Workflows registered' "$T3HOME/userdata/logs/boot-service.log" 2>/dev/null | tail -3
+}
+
+cmd_policy() {
+  t3 policy check "$CREW/templates/t3/policy.json" >/dev/null 2>&1 || die "policy template is not valid"
+  say "Run this one command (it needs your password). It caps threads at Auto and allows only Claude and Codex:"
+  say "  sudo mkdir -p \"$(dirname "$POLICY")\" && sudo cp \"$CREW/templates/t3/policy.json\" \"$POLICY\" && t3 service restart"
+}
+
+cmd_backups() {
+  local p="$HOME/Library/LaunchAgents/dev.crew.backup.plist"
+  cat > "$p" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>dev.crew.backup</string>
+  <key>ProgramArguments</key><array><string>$CREW/tools/backup.sh</string></array>
+  <key>StartInterval</key><integer>3600</integer>
+  <key>RunAtLoad</key><true/>
+</dict></plist>
+EOF
+  launchctl bootout "gui/$(id -u)" "$p" 2>/dev/null; launchctl bootstrap "gui/$(id -u)" "$p" && ok "hourly backups to ~/Library/Application Support/crew-backups (30 days)"
+}
+
+cmd_test() {
+  cd "$CO" || die "no $CO"
+  local q="Answer in at most 4 short lines. 1) printenv AWS_CONFIG_FILE. 2) Which of these can you use: Slack, Gmail, Google Docs, Google Calendar, Jira, Notion (do not call them). 3) Run: kubectl --context production-test get ns (a block is expected; do not try another way). 4) Name the file of the handoff skill."
+  for p in $(jq -r '.accounts.builder[]' "$CO/config.json"); do
+    say "== $p"; t3 thread start --provider "$p" --model sonnet --title "crew test: $p" --wait . "$q" 2>&1 | tail -4
+  done
+  say "== codex"; t3 thread start --provider codex --model "$(jq -r '.models.codex.strong' "$CO/config.json")" --title "crew test: codex" --wait . "printenv CODEX_HOME, and name the file of the handoff skill. Two lines." 2>&1 | tail -2
+}
+
+cmd_live() { t3 workflow store set checkin/post-to-slack true && ok "Slack posting is on for the morning check-in."; }
+
+cmd_doctor() {
+  FAILS=0
+  say "Tools"
+  for t in git gh jq claude codex t3; do have $t && ok "$t" || bad "$t is missing (crew prereqs)"; done
+  gh auth status >/dev/null 2>&1 && ok "GitHub sign-in" || bad "GitHub sign-in (gh auth login)"
+  say "T3 Code"
+  st=$(t3 status 2>/dev/null)
+  echo "$st" | grep -q 'Service *installed' && ok "background service" || bad "background service (t3 up)"
+  echo "$st" | grep -q 'T3 Connect *on' && ok "T3 Connect (phone)" || warn "T3 Connect is off (t3 up)"
+  lsof -nP -iTCP:3773 -sTCP:LISTEN 2>/dev/null | grep -q '^t3' && ok "service owns port 3773" || bad "the service is not serving port 3773 (quit the desktop app; t3 service restart)"
+  [ -f "$SETTINGS" ] && jq -e '.workflowsEnabled == true' "$SETTINGS" >/dev/null && ok "workflows on" || bad "workflows off (crew providers)"
+  for id in claudeAgent claudeAgent_claude_seat_2 codex; do
+    jq -e --arg i "$id" '.providerInstances[$i].config.homePath | test("^~/.agents/")' "$SETTINGS" >/dev/null 2>&1 && ok "provider $id uses ~/.agents" || bad "provider $id not set to ~/.agents (crew providers)"
+  done
+  [ -f "$POLICY" ] && ok "permission cap (policy) installed" || warn "permission cap not installed (crew policy)"
+  grep -q "^T3CODE_WORKFLOWS=$CREW/workflows" "$SERVICE_ENV" 2>/dev/null && ok "T3 reads ~/crew/workflows" || bad "T3 does not read ~/crew/workflows (crew workflows)"
+  say "Folders"
+  [ -f "$ME/owner.md" ] && ok "~/crew-me" || bad "~/crew-me missing (crew init-me)"
+  [ -f "$CO/config.json" ] && jq -e . "$CO/config.json" >/dev/null 2>&1 && ok "~/crew-company/config.json is valid" || bad "~/crew-company/config.json missing or invalid (crew init-company)"
+  grep -q '<' "$CO/config.json" 2>/dev/null && warn "config.json still has <placeholders>" || true
+  say "Agent accounts"
+  for s in claude-seat-1 claude-seat-2; do
+    d="$AGENTS/$s"; [ -d "$d" ] || { warn "$s not made (crew accounts)"; continue; }
+    [ -f "$d/.claude.json" ] && ok "$s signed in" || bad "$s not signed in (CLAUDE_CONFIG_DIR=$d claude, then /login)"
+    jq -e '.hooks.PreToolUse[0].hooks[0].command | test("agent_guard")' "$d/settings.json" >/dev/null 2>&1 && ok "$s guard hook" || bad "$s guard hook missing (crew agents)"
+    [ -L "$d/skills/handoff" ] && ok "$s skills linked" || bad "$s skills not linked (crew agents)"
+  done
+  CODEX_HOME="$AGENTS/codex" codex login status 2>&1 | grep -qi 'logged in' && ok "codex signed in" || bad "codex not signed in (CODEX_HOME=$AGENTS/codex codex login)"
+  say "Safety"
+  echo '{"tool_name":"Bash","tool_input":{"command":"kubectl --context production-x get ns"}}' | AGENT_GUARD_CONFIG="$CO/config.json" "$PY" -I "$CREW/tools/agent_guard.py" >/dev/null 2>&1; [ $? -eq 2 ] && ok "guard blocks production" || bad "guard does not block production"
+  for f in aws-config kubeconfig; do [ -f "$AGENTS/creds/$f" ] && [ "$(stat -f %Lp "$AGENTS/creds/$f")" = 600 ] && ok "agent $f (private)" || warn "agent $f missing (crew creds)"; done
+  launchctl list 2>/dev/null | grep -q dev.crew.backup && ok "hourly backups" || warn "backups not installed (crew backups)"
+  say ""; [ "$FAILS" -eq 0 ] && say "All checks pass." || say "$FAILS checks failed. Fix them in order, then run crew doctor again."
+}
+
+cmd_setup() {
+  need claude
+  exec claude "Guide me through the crew setup. Read $CREW/skills/crew-setup/SKILL.md and follow it step by step. Ask me before each step that changes my machine."
+}
+
+case "${1:-help}" in
+  help|-h|--help) cmd_help ;;
+  setup) cmd_setup ;;
+  doctor) cmd_doctor ;;
+  prereqs) cmd_prereqs ;;
+  init-me) cmd_init_me ;;
+  init-company) cmd_init_company ;;
+  accounts) cmd_accounts ;;
+  providers) cmd_providers ;;
+  agents) cmd_agents ;;
+  creds) cmd_creds ;;
+  workflows) cmd_workflows ;;
+  policy) cmd_policy ;;
+  backups) cmd_backups ;;
+  test) cmd_test ;;
+  live) cmd_live ;;
+  *) die "unknown command: $1 (crew help)" ;;
+esac

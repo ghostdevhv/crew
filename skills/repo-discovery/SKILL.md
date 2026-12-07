@@ -11,7 +11,7 @@ description: Learn how a repo is developed and tested, and write a repo profile 
 4. The general method: local unit tests, integration tests, the owner's dev environment, shared pre-production. Never production.
 
 ## Output
-Write ~/brain-<company>/skills/repo-<name>/SKILL.md:
+Write ~/crew-company/skills/repo-<name>/SKILL.md:
 - How work is done (process, branch names, pull request rules, reviewers).
 - Test levels with exact commands, and what each level needs.
 - Environments and their rules. Mark checks that can damage shared resources.
