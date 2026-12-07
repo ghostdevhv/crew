@@ -9,7 +9,7 @@ description: Collect the context for a task before you plan it. Search the brain
 2. Read the ticket or request, its comments and linked items.
 3. Search Slack and meeting notes for the ticket key, the component and the people. Read the newest first.
 4. Read git log and git blame for the files that you will change. Find why the code is like it is.
-5. For repos with parallel work, list open pull requests and branches in the same area.
+5. Sync with the latest default branch and work from it. Do not review other open pull requests. Read a pull request only if it is linked to the task, mentions the task key, or the task links to it. A company rule can ask for more for one repo.
 6. Write the brief (300 words or less):
    Asked / Decisions that apply / Why the code is like this / Limits / Conflicts or gaps / Confidence.
 
