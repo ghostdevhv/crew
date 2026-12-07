@@ -8,6 +8,7 @@ The company AGENTS.md adds rules. It never removes these rules.
 2. Read the company AGENTS.md and config.yaml. The task or workflow gives the path.
 3. Find the project of the task in projects/registry.yaml. Read its overview, decisions and open questions.
 4. Read the repo instructions: AGENTS.md, CLAUDE.md, CONTRIBUTING, README, and the repo profile skill if one exists.
+   Then read the skill indexes: ~/brain/skills/README.md and the company skills/README.md. When the task matches a skill, read its SKILL.md and follow it.
 5. If you do not know the project or the company context, ask. Do not guess.
 
 ## 2. Briefs
