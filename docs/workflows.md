@@ -103,7 +103,7 @@ Lists memory entries that look out of date, entries that disagree, and items in 
 
 ## Chief of staff
 
-A pinned T3 thread that you chat with from your phone. It answers from the memory, starts or pauses workflows, and updates the registry when you say so. It does not write code or post for you.
+A pinned T3 thread that you chat with from your phone. It answers from the memory, starts or pauses workflows, and updates the registry when you say so. It can also hand an older ticket to the agents: it writes the brief and starts an `intake-item` run, and you answer "go". It does not write code or post for you.
 
 ## Ask first, then promote
 
