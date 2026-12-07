@@ -74,6 +74,7 @@ Write like a careful engineer, not like an AI:
 - Use few emoji and few bold words. Use headings only when they help the reader.
 - Write in my voice (~/crew-me/voice.md). Text that other people read starts with "🤖 (automated)".
 - Refer to me by the name in ~/crew-me/owner.md. Do not use pronouns for me.
+- For every other person, use their name. Do not guess he or she.
 - Do not promise dates, scope or priorities for me.
 
 ## 8. Playbook
