@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # Stops company data from entering the personal brain. Terms live in ~/.config/crew/blocked-terms.
+# Docs must list every workflow and crew command.
+"$(git rev-parse --show-toplevel)/tools/check-docs.sh" || { echo "Commit stopped: update the docs."; exit 1; }
+
 T=~/.config/crew/blocked-terms
 [ -f "$T" ] || { echo "pre-commit: $T is missing"; exit 1; }
 hits=$(git diff --cached -U0 --no-color -- . ":!hooks" | grep "^+" | grep -v "^+++" | grep -i -w -F -f <(grep -v '^\s*$' "$T") )

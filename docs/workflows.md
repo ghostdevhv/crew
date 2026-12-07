@@ -10,16 +10,19 @@ All workflows:
 
 Turn a workflow on with `crew enable <name>` and off with `crew disable <name>`. `crew status` shows all of them. Answers to questions also work in the Slack thread when `slack-answers` is on.
 
-| Workflow | Status | Trigger |
+| Workflow (name for crew enable) | Status | Trigger |
 |---|---|---|
-| Morning check-in | Built | Daily at `schedule.checkin` |
-| Intake | Built, off | Every `schedule.intake_every` |
-| Code change | Built, off | You reply `go` to a brief |
-| PR follow-up | Built, off | Events on pull requests that agents opened |
-| Review request | Built, off | Someone requests your review |
-| Summaries and tracker updates | Built, off | `schedule.summaries` |
-| Nightly review | Built, off | `schedule.nightly_review` |
-| Weekly cleanup | Built, off | `schedule.weekly_cleanup` |
+| Morning check-in (`daily-checkin`, uses `crew live`) | Built | Daily at `schedule.checkin` |
+| Intake (`intake`) | Built, off | Every `schedule.intake_every` |
+| Code change (`code-change`) | Built, off | You reply `go` to a brief |
+| PR follow-up (`pr-followup`) | Built, off | Events on pull requests that agents opened |
+| Review request (`review-request`) | Built, off | Someone requests your review |
+| Summaries (`summaries`) | Built, off | `schedule.summaries` |
+| Tracker updates (`tracker-updates`) | Built, off | `schedule.jira_daily_update` |
+| Nightly review (`nightly-review`) | Built, off | `schedule.nightly_review` |
+| Weekly cleanup (`weekly-cleanup`) | Built, off |
+| Slack answers (`slack-answers`) | Built, off | Every 10 minutes |
+| Setup test (`ask-test`) | Built | `t3 workflow start ask-test --input '{}' --key <key>` | `schedule.weekly_cleanup` |
 | Chief of staff | Built (crew cos) | You chat in a pinned T3 thread |
 
 ## Morning check-in (built)
@@ -37,6 +40,8 @@ Turn a workflow on with `crew enable <name>` and off with `crew disable <name>`.
 ## Intake
 
 Finds new work for you, writes a brief, and gets your decision.
+
+Each item runs as its own `intake-item` run. `crew enable intake` turns both on.
 
 1. **Collect** each hour: tickets newly assigned to you, direct requests to you in Slack, review requests, the `agent` label on GitHub issues. Remove duplicates.
 2. **Classify**: work, review, question, or information (information goes to the next check-in).
@@ -103,3 +108,14 @@ A pinned T3 thread that you chat with from your phone. It answers from the memor
 ## Ask first, then promote
 
 Each workflow starts in "ask" mode: it asks you before it acts. `~/crew-company/autonomy.md` counts your approvals. After `limits.promote_after_approvals` approvals in a row with no changes, crew suggests "auto" mode for that workflow. A mistake sets it back to "ask".
+
+## Slack answers (`slack-answers`)
+
+Lets you answer agent questions by replying in the Slack thread, instead of in the T3 app.
+- When a workflow asks you something, it records the question with its Slack thread.
+- Every 10 minutes, `slack-answers` reads your replies in those threads (yours only), matches each one to a choice, and gives the answer to the waiting workflow.
+- With no open questions it skips and uses no model. It posts nothing.
+
+## Setup test (`ask-test`)
+
+Checks that `slack-answers` works. It posts a question in your channel, waits for your "yes" or "no" in the thread, then posts what it got.

@@ -22,6 +22,7 @@ The setup agent goes through eight phases. It explains each step, asks before it
 | 6. Company memory | Makes `~/crew-company`, finds your project's channels and meetings | Confirm what it found |
 | 7. Safety | Agent-only credentials, guard, policy, backups | Run one `sudo` command |
 | 8. Workflows | First morning check-in as a preview | Read it, then say "go live" |
+| 9. More workflows | `crew repos` clones the repos for agents. `crew enable <name>` turns on one workflow at a time. `crew cos` starts the chief of staff. | Turn on workflows one by one |
 
 Plan about one hour. Most of it is sign-ins.
 

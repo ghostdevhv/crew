@@ -24,6 +24,12 @@ When a cloud sign-in expires, an agent posts a link and a code in the task threa
 - Answer the check-in's last question ("Anything else to store?").
 - Switch focus: tell the check-in "switch focus to <project>". It asks for the project's channels, meetings and repos.
 
+## Workflows and the chief of staff
+
+- `crew status` shows each workflow: on or off, and its latest run.
+- `crew enable <name>` and `crew disable <name>` turn one on or off. Names are in [Workflows](workflows.md).
+- Chat with the chief of staff in its pinned T3 thread. `crew cos` starts a new one.
+
 ## When something looks wrong
 
 - `crew doctor` checks every part.

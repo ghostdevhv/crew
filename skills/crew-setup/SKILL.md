@@ -61,6 +61,12 @@ Check: `crew test`. Each seat shows AWS_CONFIG_FILE, and the guard blocks a prod
 3. Show the person daily/<today>.md and the Slack preview. Fix the prompts with them if needed.
 4. When the person approves: `crew live`. The check-in then posts every day.
 
+## Phase 9: more workflows
+1. Run `crew repos`. It clones the repos in config.json code.repos and adds them to T3.
+2. Run `crew enable slack-answers`. Test it: `t3 workflow start ask-test --input '{}' --key setup-test`. The person replies "yes" in the Slack thread.
+3. Turn on the other workflows one at a time, in this order: summaries, nightly-review, intake, code-change, pr-followup, review-request, tracker-updates, weekly-cleanup. Run each one once by hand with the person and check the result before the next.
+4. Run `crew cos`. The person pins the "Chief of staff" thread in the T3 app.
+
 ## Rules
 - Never read, print or copy credentials, tokens or secret files.
 - Never complete an SSO or OAuth approval for the person.
